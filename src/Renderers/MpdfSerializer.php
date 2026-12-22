@@ -37,9 +37,9 @@ final class MpdfSerializer
     {
         return match (true) {
             $node instanceof Text => self::text($node),
-            $node instanceof Heading => '<h'.$node->level.self::cls($node->class).'>'.self::e($node->text).'</h'.$node->level.'>',
-            $node instanceof Items => $node->items === [] ? '' : '<ul>'.implode('', array_map(fn (string $item): string => '<li>'.self::e($item).'</li>', $node->items)).'</ul>',
-            $node instanceof Pairs => '<table'.self::cls($node->class === 'pairs' ? 'grid' : $node->class).'>'.implode('', array_map(fn (array $row): string => '<tr><th width="45%">'.self::e($row[0]).'</th><td>'.self::e($row[1]).'</td></tr>', $node->rows)).'</table>',
+            $node instanceof Heading => '<h'.$node->level.self::cls($node->class).'>'.self::t($node->text).'</h'.$node->level.'>',
+            $node instanceof Items => $node->items === [] ? '' : '<ul>'.implode('', array_map(fn (string $item): string => '<li>'.self::t($item).'</li>', $node->items)).'</ul>',
+            $node instanceof Pairs => '<table'.self::cls($node->class === 'pairs' ? 'grid' : $node->class).'>'.implode('', array_map(fn (array $row): string => '<tr><th width="45%">'.self::t($row[0]).'</th><td>'.self::t($row[1]).'</td></tr>', $node->rows)).'</table>',
             $node instanceof Table => self::table($node),
             $node instanceof Columns => self::columns($node),
             // Kept together: a one-cell table (mPDF's only reliable keep-together), styles on the cell. Otherwise a plain block, which
@@ -58,7 +58,7 @@ final class MpdfSerializer
 
     private static function text(Text $text): string
     {
-        $inner = is_string($text->content) ? self::e($text->content) : implode('', array_map(self::span(...), $text->content));
+        $inner = is_string($text->content) ? self::t($text->content) : implode('', array_map(self::span(...), $text->content));
         $tag = $text->block ? 'div' : 'p';
 
         return '<'.$tag.self::cls($text->class).'>'.$inner.'</'.$tag.'>';
@@ -66,7 +66,7 @@ final class MpdfSerializer
 
     private static function span(Span $span): string
     {
-        $text = self::e($span->text);
+        $text = self::t($span->text);
         $html = match ($span->class) {
             '' => $text,
             'strong' => '<b>'.$text.'</b>',
@@ -81,7 +81,7 @@ final class MpdfSerializer
         $width = count($table->head) ?: max(1, ...array_map(fn ($row): int => count($row['cells'] ?? $row), $table->rows ?: [[]]));
         $head = $table->head === [] ? '' : '<thead><tr>'.implode('', array_map(fn ($cell): string => self::cell($cell, 'th'), $table->head)).'</tr></thead>';
         $rows = $table->rows === [] && $table->empty !== null
-            ? '<tr><td colspan="'.$width.'" class="muted">'.self::e($table->empty).'</td></tr>'
+            ? '<tr><td colspan="'.$width.'" class="muted">'.self::t($table->empty).'</td></tr>'
             : implode('', array_map(fn (array $row): string => '<tr'.self::cls($row['class'] ?? '').'>'.implode('', array_map(fn ($cell): string => self::cell($cell, 'td'), $row['cells'] ?? $row)).'</tr>', $table->rows));
 
         return '<table width="100%"'.self::cls($table->class).'>'.$head.'<tbody>'.$rows.'</tbody></table>';
@@ -91,7 +91,7 @@ final class MpdfSerializer
     {
         $cell = is_string($cell) ? new Cell($cell) : $cell;
         $class = trim($cell->class.($cell->numeric ? ' num' : ''));
-        $content = is_string($cell->content) ? self::e($cell->content) : self::html($cell->content);
+        $content = is_string($cell->content) ? self::t($cell->content) : self::html($cell->content);
 
         return '<'.$tag.self::cls($class).($cell->span > 1 ? ' colspan="'.$cell->span.'"' : '').'>'.$content.'</'.$tag.'>';
     }
@@ -111,7 +111,7 @@ final class MpdfSerializer
 
     private static function image(Image $image): string
     {
-        return $image->src !== null ? '<img src="'.self::e($image->src).'" style="'.self::e($image->style).'" />' : '<div class="muted small">['.self::e($image->alt).' unavailable]</div>';
+        return $image->src !== null ? '<img src="'.self::e($image->src).'" style="'.self::e($image->style).'" />' : '<div class="muted small">['.self::t($image->alt).' unavailable]</div>';
     }
 
     private static function grid(PhotoGrid $grid): string
@@ -122,12 +122,12 @@ final class MpdfSerializer
         $width = (int) floor(100 / $grid->columns);
         if ($grid->flush) {
             // Left-aligned rows: every row has all its column cells (padded empty), no cell padding on the left, a gutter on the right and below.
-            $cell = fn (array $photo): string => '<td width="'.$width.'%" valign="top" align="left" style="padding: 0 6pt 8pt 0">'.self::image($photo['image']).(($photo['caption'] ?? '') !== '' ? '<div class="small">'.self::e($photo['caption']).'</div>' : '').'</td>';
+            $cell = fn (array $photo): string => '<td width="'.$width.'%" valign="top" align="left" style="padding: 0 6pt 8pt 0">'.self::image($photo['image']).(($photo['caption'] ?? '') !== '' ? '<div class="small">'.self::t($photo['caption']).'</div>' : '').'</td>';
             $rows = array_map(fn (array $row): string => '<tr>'.implode('', array_map($cell, $row)).str_repeat('<td width="'.$width.'%" style="padding: 0"></td>', $grid->columns - count($row)).'</tr>', array_chunk($grid->photos, $grid->columns));
 
             return '<table width="100%" class="photo-grid" style="border-collapse: collapse">'.implode('', $rows).'</table>';
         }
-        $rows = array_map(fn (array $row): string => '<tr>'.implode('', array_map(fn (array $photo): string => '<td width="'.$width.'%" valign="top" align="center">'.self::image($photo['image']).(($photo['caption'] ?? '') !== '' ? '<div class="small">'.self::e($photo['caption']).'</div>' : '').'</td>', $row)).'</tr>', array_chunk($grid->photos, $grid->columns));
+        $rows = array_map(fn (array $row): string => '<tr>'.implode('', array_map(fn (array $photo): string => '<td width="'.$width.'%" valign="top" align="center">'.self::image($photo['image']).(($photo['caption'] ?? '') !== '' ? '<div class="small">'.self::t($photo['caption']).'</div>' : '').'</td>', $row)).'</tr>', array_chunk($grid->photos, $grid->columns));
 
         return '<table width="100%">'.implode('', $rows).'</table>';
     }
@@ -139,7 +139,7 @@ final class MpdfSerializer
     private static function markup(string $html): string
     {
         if (! str_contains($html, '<li')) {
-            return $html;
+            return self::inert($html);
         }
         $dom = new \DOMDocument;
         $previous = libxml_use_internal_errors(true);
@@ -165,7 +165,23 @@ final class MpdfSerializer
             $out .= $dom->saveHTML($child);
         }
 
-        return $out;
+        return self::inert($out);
+    }
+
+    /**
+     * HTML whose text mPDF will not read as its own fields. mPDF swaps `{PAGENO}`, `{nb}`, `{nbpg}` and `{DATE …}` anywhere on the page, in
+     * the body as well as in running regions, so a name or note containing one would print a page number or a date. The brace goes in a
+     * span of its own, which splits the token across two text runs; it prints and copies unchanged. Tags are left alone.
+     */
+    public static function inert(string $html): string
+    {
+        return (string) preg_replace_callback('/(<[^>]*>)|\{(?=PAGENO\}|nb(?:pg)?\}|DATE\s)/', fn (array $match): string => ($match[1] ?? '') !== '' ? $match[1] : '<span>{</span>', $html);
+    }
+
+    /** Escaped, inert text. */
+    private static function t(string $value): string
+    {
+        return self::inert(self::e($value));
     }
 
     private static function cls(string $class): string

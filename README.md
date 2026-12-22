@@ -8,7 +8,11 @@ HTML subset mPDF lays out reliably, with mPDF's workarounds kept inside the pack
   nothing. Embed images as data URIs.
 - **Text is escaped.** Every node's text is escaped by the serialiser; `Markup` is the one pass-through, for HTML you have already sanitised.
 - **Any script prints.** A name in Chinese, Japanese, Korean, Thai and other scripts the document's face lacks is set in mPDF's font for that
-  script instead of printing as empty boxes.
+  script instead of printing as empty boxes, and so is CJK punctuation (、, （）, 「」) beside Latin text.
+- **Typed text stays typed.** mPDF's own fields (`{PAGENO}`, `{nb}`, `{nbpg}`, `{DATE …}`) in a document's text or slots print as written.
+  Only `{page}` and `{pages}` in a header or footer slot become the page number and count.
+
+**Emoji don't print yet.** mPDF has no colour-emoji font, so an emoji prints as an empty box. Strip or replace emoji before rendering.
 
 Status: 0.1, unreleased.
 

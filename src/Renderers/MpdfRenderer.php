@@ -14,7 +14,8 @@ use Tey\Croissant\Theme;
 /**
  * The mPDF adapter: no remote fetches (documents embed their images; no stream wrapper is allowed, so a URL in a document fetches nothing),
  * UTF-8, page footer from the document. Text in a script the document's face lacks (Chinese, Japanese, Korean, Thai…) is marked with its
- * language and set in mPDF's font for it, so a name in any script prints instead of empty boxes.
+ * language and set in mPDF's font for it, so a name in any script prints instead of empty boxes; a character the current font lacks
+ * between scripts (CJK punctuation such as 、 or （） beside Latin text) is set in a font that has it (`useSubstitutions`).
  */
 final class MpdfRenderer implements Renderer
 {
@@ -34,7 +35,7 @@ final class MpdfRenderer implements Renderer
             $defaults = (new ConfigVariables)->getDefaults();
             $fonts = ['fontDir' => [...$defaults['fontDir'], $theme->directory], 'fontdata' => [...(new FontVariables)->getDefaults()['fontdata'], $theme->family => $theme->faces], 'default_font' => $theme->family];
         }
-        $mpdf = new Mpdf([...['tempDir' => $this->tempDir ?? PdfFiles::directory(), 'mode' => 'utf-8', 'format' => $options['format'].($options['orientation'] === 'L' ? '-L' : ''), 'margin_left' => $options['margin'], 'margin_right' => $options['margin'], 'margin_top' => $options['margin'] + ($headed ? 10 : 0), 'margin_bottom' => $options['margin'] + 6, 'margin_header' => 6, 'margin_footer' => 6, 'default_font' => 'dejavusans', 'whitelistStreamWrappers' => [], 'autoScriptToLang' => true, 'autoLangToFont' => true], ...$fonts]);
+        $mpdf = new Mpdf([...['tempDir' => $this->tempDir ?? PdfFiles::directory(), 'mode' => 'utf-8', 'format' => $options['format'].($options['orientation'] === 'L' ? '-L' : ''), 'margin_left' => $options['margin'], 'margin_right' => $options['margin'], 'margin_top' => $options['margin'] + ($headed ? 10 : 0), 'margin_bottom' => $options['margin'] + 6, 'margin_header' => 6, 'margin_footer' => 6, 'default_font' => 'dejavusans', 'whitelistStreamWrappers' => [], 'autoScriptToLang' => true, 'autoLangToFont' => true, 'useSubstitutions' => true], ...$fonts]);
         $mpdf->SetTitle($document->title());
         // Running regions are named so page 1 can carry its own header (`@page :first`); an @page rule must name the footer too or drops it.
         $footer = is_array($options['footer']) ? self::slots($options['footer'], 'croissant-footer') : $options['footer'];
@@ -66,7 +67,8 @@ final class MpdfRenderer implements Renderer
     }
 
     /**
-     * A running region from left/center/right slots: one full-width table (mPDF keeps cell styles), tokens swapped for mPDF's page fields.
+     * A running region from left/center/right slots: one full-width table (mPDF keeps cell styles). Only Croissant's `{page}` and `{pages}`
+     * become mPDF's page fields; mPDF's own tokens typed in a slot print as typed.
      *
      * @param  array{left?: string, center?: string, right?: string}  $slots
      */
@@ -79,7 +81,7 @@ final class MpdfRenderer implements Renderer
             if ($widths[$side] === 0) {
                 continue;
             }
-            $cells .= '<td width="'.$widths[$side].'%" align="'.$side.'">'.strtr($slots[$side] ?? '', ['{page}' => '{PAGENO}', '{pages}' => '{nbpg}']).'</td>';
+            $cells .= '<td width="'.$widths[$side].'%" align="'.$side.'">'.strtr(MpdfSerializer::inert($slots[$side] ?? ''), ['{page}' => '{PAGENO}', '{pages}' => '{nbpg}']).'</td>';
         }
 
         return '<table width="100%" class="'.$class.'"><tr>'.$cells.'</tr></table>';

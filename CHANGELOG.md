@@ -2,6 +2,17 @@
 
 ## 0.1.0 (unreleased)
 
+### Fixed
+
+- mPDF's `{PAGENO}`, `{nb}`, `{nbpg}` and `{DATE …}` typed in a node's text or a header or footer slot print as typed instead of as a page
+  number or date. Only `{page}` and `{pages}` in a slot become page fields.
+- CJK punctuation (、, full-width brackets, corner quotes) beside Latin text prints instead of empty boxes (mPDF's `useSubstitutions`). It
+  costs about 5 to 10% more render time on long documents.
+
+### Known
+
+- Emoji print as empty boxes: mPDF has no colour-emoji font.
+
 ### Added
 
 - The document model (`Document`, the nodes), the `Renderer` contract and the mPDF adapter (`MpdfRenderer`, `MpdfSerializer`), from the
