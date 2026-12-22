@@ -2,7 +2,7 @@
     "name": "tey/croissant",
     "description": "Compose PDF documents from plain PHP nodes and render them with mPDF. Nothing in a document is ever fetched.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "keywords": ["pdf", "mpdf", "documents", "laravel"],
     "homepage": "https://github.com/teylabs/croissant",
     "require": {

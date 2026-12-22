@@ -10,7 +10,13 @@ HTML subset mPDF lays out reliably, with mPDF's workarounds kept inside the pack
 - **Any script prints.** A name in Chinese, Japanese, Korean, Thai and other scripts the document's face lacks is set in mPDF's font for that
   script instead of printing as empty boxes.
 
-Status: 0.1, unreleased. The licence is not chosen yet; until it is, no use is granted beyond reading the code.
+Status: 0.1, unreleased.
+
+## Licence
+
+Croissant's own code is MIT-licensed (see [LICENSE](LICENSE)). Its renderer, `MpdfRenderer`, depends on [mPDF](https://github.com/mpdf/mpdf),
+which is licensed GPL-2.0-only; Composer installs it as a separate package under that licence. If you distribute software that includes
+mPDF, the GPL's terms apply to that distribution.
 
 ## Install
 

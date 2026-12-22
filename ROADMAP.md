@@ -6,7 +6,7 @@
 - [x] `DocumentBuilder`.
 - [x] Any script prints (CJK fallback), with a test that fails without it.
 - [x] Nothing fetched, with a test that listens for a request.
-- [ ] A licence.
+- [x] A licence: MIT (mPDF itself stays GPL-2.0-only).
 - [ ] Packagist, and the 0.1.0 tag once the first app adopts it green.
 
 ## 0.2: packages of documents

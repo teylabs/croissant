@@ -12,6 +12,8 @@
   `autoScriptToLang` and `autoLangToFont`), so such names no longer print as empty boxes.
 - `MpdfRenderer` takes its scratch folder; `PdfFiles` works outside Laravel.
 
+- MIT licence for Croissant's own code; the README notes that mPDF is GPL-2.0-only.
+
 ### Security
 
 - No stream wrapper is allowed: a URL or path in a document fetches nothing.
