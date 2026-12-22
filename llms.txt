@@ -1,0 +1,16 @@
+# Croissant (tey/croissant)
+
+> Compose PDF documents from plain PHP nodes and render them with mPDF. Nothing in a document is fetched; text is escaped; any script prints.
+
+- [README](README.md): install, building a document, themes, nodes.
+- [Roadmap](ROADMAP.md): 0.1 and what 0.2 adds.
+- [Changelog](CHANGELOG.md)
+
+## Public API (0.1)
+
+- `Tey\Croissant\Document`: `title()`, `body(): list<Node>`, `css()`, `options()`.
+- `Tey\Croissant\DocumentBuilder::make($title)`: `add(Node ...)`, `css()`, `page($format, $orientation, $margin)`, `footer($slots)`, `header($slots)`, `firstHeader($slots)`, `watermark($text)`, `theme(Theme)`, `build(): Document`.
+- `Tey\Croissant\Renderer`: `render(Document): string`, `engine()`, `version()`; `Tey\Croissant\Renderers\MpdfRenderer` implements it.
+- `Tey\Croissant\Theme($family, $directory, $faces)`.
+- Nodes in `Tey\Croissant\Nodes`: Text, Span, Heading, Items, Pairs, Table, Cell, Columns, Column, Box, PhotoGrid, Image, PageBreak, Markup.
+- `Tey\Croissant\Renderers\PdfFiles::temporary($bytes)`: bytes as a temporary file.
