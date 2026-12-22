@@ -50,6 +50,26 @@ it('prints Chinese, Japanese and Korean names in a font that has their glyphs, w
     }
 });
 
+it("prints mPDF's own page and date tokens as typed in text and footer slots, and only Croissant's {page} and {pages} as page fields", function () {
+    $typed = 'Team {PAGENO} {nb} {nbpg} {DATE Y}';
+    $pdf = croissantRender(DocumentBuilder::make('Tokens')
+        ->add(new Text($typed), new Table(['Name'], [[$typed]]), new Markup('<p>'.$typed.'</p>'), new PageBreak, new Text('Two'))
+        ->footer(['left' => $typed, 'right' => 'Page {page} of {pages}'])
+        ->build());
+    $pages = croissantPages($pdf);
+
+    expect(substr_count($pages[0], $typed))->toBe(4)
+        ->and($pages[0])->toContain('Page 1 of 2')
+        ->and($pages[1])->toContain($typed, 'Page 2 of 2');
+});
+
+it('prints CJK punctuation beside Latin text in a font that has it', function () {
+    // DejaVu has no 、（）「」: with only Latin letters around them, script detection keeps DejaVu and they print as boxes unless substituted.
+    $pdf = croissantRender(croissantDocument([new Text('Ada、Bob（Chair）「Note」')]));
+
+    expect(croissantFonts($pdf))->toContain('DejaVuSans', 'Sun-ExtA');
+});
+
 it('fetches nothing: a remote image, stylesheet or CSS url in a document never reaches the network', function () {
     $server = stream_socket_server('tcp://127.0.0.1:0', $errorCode, $error);
     expect($server)->not->toBeFalse();

@@ -46,6 +46,11 @@ it('wraps list items found outside a list, which mPDF cannot lay out on their ow
     expect(MpdfSerializer::html(new Markup('<p>Hi</p><li>one</li><li>two</li><p>Bye</p>')))->toBe('<p>Hi</p><ul><li>one</li><li>two</li></ul><p>Bye</p>');
 });
 
+it("splits mPDF's tokens in text so the engine cannot swap them, leaving tags and other braces alone", function () {
+    expect(MpdfSerializer::html(new Text('{PAGENO} {nb} {nbpg} {DATE Y} {page} {nbpu}')))->toBe('<p><span>{</span>PAGENO} <span>{</span>nb} <span>{</span>nbpg} <span>{</span>DATE Y} {page} {nbpu}</p>')
+        ->and(MpdfSerializer::inert('<a title="{PAGENO}">{PAGENO}</a>'))->toBe('<a title="{PAGENO}"><span>{</span>PAGENO}</a>');
+});
+
 it('refuses a node it does not know', function () {
     expect(fn () => MpdfSerializer::html(new class implements Node {}))->toThrow(InvalidArgumentException::class);
 });
