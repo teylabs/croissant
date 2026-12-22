@@ -14,7 +14,7 @@ HTML subset mPDF lays out reliably, with mPDF's workarounds kept inside the pack
 
 **Emoji don't print yet.** mPDF has no colour-emoji font, so an emoji prints as an empty box. Strip or replace emoji before rendering.
 
-Status: 0.1, unreleased.
+Status: 0.1.0, released on [Packagist](https://packagist.org/packages/tey/croissant).
 
 ## Licence
 
@@ -24,13 +24,10 @@ mPDF, the GPL's terms apply to that distribution.
 
 ## Install
 
-Croissant needs PHP 8.3+ and `mpdf/mpdf` ^8.3 (with `ext-gd` and `ext-mbstring`). Until it is on Packagist, require it from this repository:
+Croissant needs PHP 8.3+ and `mpdf/mpdf` ^8.3 (with `ext-gd` and `ext-mbstring`).
 
-```json
-{
-    "repositories": [{"type": "vcs", "url": "https://github.com/teylabs/croissant"}],
-    "require": {"tey/croissant": "^0.1@dev"}
-}
+```sh
+composer require tey/croissant
 ```
 
 ## Build a document
